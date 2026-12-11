@@ -21,7 +21,7 @@ spec:
         - name: source
           workspace: pipeline-workspace
 
-    - name: clone
+    - name: git-clone
       taskRef:
         resolver: cluster
         params:
@@ -42,25 +42,25 @@ spec:
         - name: output
           workspace: pipeline-workspace
 
-    - name: lint
+    - name: flake8
       taskRef:
         name: flake8
       runAfter:
-        - clone
+        - git-clone
       workspaces:
         - name: source
           workspace: pipeline-workspace
 
-    - name: tests
+    - name: nose
       taskRef:
         name: nose
       runAfter:
-        - clone
+        - git-clone
       workspaces:
         - name: source
           workspace: pipeline-workspace
 
-    - name: build
+    - name: buildah
       taskRef:
         resolver: cluster
         params:
@@ -71,8 +71,8 @@ spec:
           - name: namespace
             value: openshift-pipelines
       runAfter:
-        - lint
-        - tests
+        - flake8
+        - nose
       params:
         - name: IMAGE
           value: $(params.build-image)
@@ -88,7 +88,7 @@ spec:
       taskRef:
         name: deploy-app
       runAfter:
-        - build
+        - buildah
       params:
         - name: build-image
           value: $(params.build-image)
